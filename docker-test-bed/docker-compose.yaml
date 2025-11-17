@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  haproxy:
+    image: haproxy
+    container_name: haproxy
+    ports:
+      - "8080:80"     # main load balancer
+      - "8404:8404"   # HAProxy stats dashboard
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - web1
+      - web2
+      - web3
+    networks:
+      - webnet
+
+  web1:
+    # image: wordpress:latest
+    build: ./web
+    container_name: web1
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_pass
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp-content:/var/www/html/wp-content
+    networks:
+      - webnet
+
+  web2:
+    # image: wordpress:latest
+    build: ./web
+    container_name: web2
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_pass
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp-content:/var/www/html/wp-content
+    networks:
+      - webnet
+
+  web3:
+    # image: wordpress:latest
+    build: ./web
+    container_name: web3
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_pass
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp-content:/var/www/html/wp-content
+    networks:
+      - webnet
+  
+  db:
+    image: mysql:5.7
+    container_name: db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: wp_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - webnet
+  
+
+
+networks:
+  webnet:
+    driver: bridge
+    
+volumes:
+  db_data:
+  wp-content:
